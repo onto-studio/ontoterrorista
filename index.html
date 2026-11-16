@@ -225,7 +225,16 @@ body .pola.sitio img{image-rendering:auto;filter:none;transform:none;transition:
 #skip{right:14px}#mute{left:14px}
 #stage.playing #skip,#stage.playing #mute{opacity:.8;pointer-events:auto}
 #skip:hover,#mute:hover{opacity:1}
-@media (prefers-reduced-motion:reduce){#stage{display:none}}
+/* cartel «no tocar»: lo único que despierta al tren */
+#notocar{position:fixed;left:14px;top:14px;z-index:9;font:9px/1.25 var(--px);letter-spacing:.06em;color:#1c120c;
+  background:#e8b931;border:3px solid #1c120c;padding:7px 9px 6px;cursor:pointer;transform:rotate(-4deg);
+  box-shadow:0 0 0 2px #e8b931,4px 4px 0 2px rgba(0,0,0,.45);transition:transform .15s}
+#notocar::before{content:'';display:block;height:5px;margin:-3px -5px 5px;
+  background:repeating-linear-gradient(-45deg,#1c120c 0 4px,#e8b931 4px 8px)}
+#notocar:hover,#notocar:focus-visible{transform:rotate(3deg) scale(1.06)}
+#notocar:active{transform:rotate(-1deg) scale(.96)}
+#notocar:focus-visible{outline:2px solid var(--cream);outline-offset:4px}
+@media (prefers-reduced-motion:reduce){#stage,#notocar{display:none}}
 </style>
 </head>
 <body>
@@ -295,7 +304,7 @@ body .pola.sitio img{image-rendering:auto;filter:none;transform:none;transition:
     <div class="lectura">
       <p class="rv" style="--i:1"><b>¿Qué es esta página?</b> Una página personal donde subiré artículos, opiniones, fotos, etc.</p>
       <p class="rv" style="--i:2"><b>¿De qué temas trata?</b> De filosofía de la ciencia cognitiva, explicación mecanicista, fenomenología y mente extendida.</p>
-      <p class="rv" style="--i:3"><b>¿Puedo saltar la animación del tren?</b> Sí, con el botón Saltar. Si tu sistema pide movimiento reducido, la animación no se reproduce.</p>
+      <p class="rv" style="--i:3"><b>¿Puedo saltar la animación del tren?</b> El tren solo llega si aprietas el cartel «No tocar» de la esquina; una vez en marcha, se salta con el botón Saltar. Si tu sistema pide movimiento reducido, la animación no se reproduce.</p>
       <p class="rv" style="--i:4"><b>¿Se oye algo?</b> Sí. El sonido del tren se sintetiza en el navegador y hay un botón para silenciarlo mientras corre la animación.</p>
       <p class="rv" style="--i:5"><b>¿Cambia según la hora?</b> Sí. La escena es de día, de atardecer o de noche según el reloj de tu navegador.</p>
       <p class="rv" style="--i:6"><b>¿Qué tipografías usa?</b> Courier Prime para los títulos y el texto, y Caveat para los pies de las fotos, ambas de Google Fonts. La cinemática usa Press Start 2P.</p>
@@ -346,7 +355,9 @@ body .pola.sitio img{image-rendering:auto;filter:none;transform:none;transition:
   </footer>
 </main>
 
-<div id="stage" aria-label="Cinemática de introducción">
+<button id="notocar" type="button" aria-label="No tocar (despierta el tren)">NO<br>TOCAR</button>
+
+<div id="stage" class="done" aria-label="Cinemática de introducción">
   <canvas id="cv"></canvas>
   <div id="sub" aria-live="polite"></div>
   <button id="mute" aria-label="Silenciar">SONIDO: SÍ</button>
@@ -441,7 +452,7 @@ const crackSound = () => { burst(3500, .6, .5, .9, 'highpass'); burst(200, .5, .
 const tinkle = () => tone(2200 + Math.random() * 2600, .12, .035, 'sine', 8000);
 
 // ---------- estado ----------
-let phase = 'gate', t0 = 0, last = 0, beat = 0, hornA = false, hornB = false, hornC = false, crackFired = false;
+let phase = 'off', t0 = 0, last = 0, beat = 0, hornA = false, hornB = false, hornC = false, crackFired = false;
 let U = 1, parts = [], shards = [], rays = null, snap = null, shake = 0;
 
 function fit() {
@@ -643,13 +654,13 @@ function replay() { resetBio(); stage.classList.remove('done'); stage.classList.
 function drawIdle() { camera(0); ctx.setTransform(S, 0, 0, S, -ox, -oy); ctx.imageSmoothingEnabled = false; drawSky(performance.now()); drawTrain(trainAt(0)); ctx.setTransform(1, 0, 0, 1, 0, 0); }
 function idleLoop() { if (phase !== 'gate') return; drawIdle(); requestAnimationFrame(idleLoop); }
 
-// la cinemática arranca sola; el audio se activa en cuanto el navegador lo permite (primer gesto de la persona)
+// la cinemática solo arranca si alguien aprieta el cartel «NO TOCAR» (o «Ver llegar el tren»)
 ['pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, () => { if (AC && AC.state === 'suspended') AC.resume(); }, {passive: true}));
 document.getElementById('skip').addEventListener('click', e => { e.stopPropagation(); finish(); });
 document.getElementById('mute').addEventListener('click', e => {
   muted = !muted; e.target.textContent = 'SONIDO: ' + (muted ? 'NO' : 'SÍ'); if (master) master.gain.value = muted ? 0 : 1;
 });
-document.querySelectorAll('.again').forEach(b => b.addEventListener('click', () => { window.scrollTo(0, 0); replay(); start(); }));   // el clic ya desbloquea el audio
+document.querySelectorAll('.again, #notocar').forEach(b => b.addEventListener('click', () => { if (!humo) return; window.scrollTo(0, 0); replay(); start(); }));   // el clic ya desbloquea el audio
 
 // ---------- hora del día: la escena se tiñe según el reloj del navegador ----------
 function elegirModo() {
@@ -745,9 +756,9 @@ function aplicarModo() {
   humo = tinte(humo, (d, i) => { for (let c = 0; c < 3; c++) d[i + c] = cl(d[i + c] * T.humo.mul[c] + T.humo.add[c]); });
 }
 
+revealBio();                                                   // la bio se ve de entrada; el tren espera al cartel
 Promise.all([img('cielo.png'), img('nubes.png'), img('primer-plano.png'), img('tren.png'), img('humo.png')]).then(([a, n, pp, b, c]) => {
   cielo = a; nubes = n; primer = pp; tren = b; humo = c; aplicarModo();
-  if (!motionOK) { phase = 'off'; stage.classList.add('done'); } else start();
   window.__ono = {trainAt, get parts() { return parts; }, start, finish, get phase() { return phase; }, jump(sec) { t0 = performance.now() - sec * 1000; }};
 });
 })();
