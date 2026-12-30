@@ -1,4 +1,4 @@
-# ontoterrorista
+# onto-studio
 
 Página experimental en pixel art: una locomotora de vapor asoma por la cresta y avanza de frente con humo y nubes que derivan, la pantalla se quiebra y aparece una mini descripción de mis intereses filosóficos.
 

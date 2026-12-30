@@ -1,4 +1,4 @@
-"""Genera el arte de ontoterrorista a partir de la referencia (src/ref2.webp, 1254x1254).
+"""Genera el arte de onto-studio a partir de la referencia (src/ref2.webp, 1254x1254).
 web/cielo.png (cielo sin nubes ni tren), web/nubes.png (capa de nubes con alfa), web/bg.png (escena fija sin tren, para la bio),
 web/tren.png (locomotora con alfa) y los cuadros del humo (src/humo/*.png) que Pixelorama convierte en hoja."""
 import numpy as np, random, os

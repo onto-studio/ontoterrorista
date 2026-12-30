@@ -6,7 +6,7 @@ Copia todo lo que sigue en una sesión nueva de Claude Code abierta sobre este r
 
 ## Contexto
 
-`index.html` es una página estática sin dependencias ni build (GitHub Pages). Una cinemática en canvas de 3 segundos muestra un tren de frente; luego la pantalla se quiebra y aparece `#bio`: título `ontoterrorista`, una frase de intereses filosóficos, una navegación de categorías (Blogs, FAQ, Animaciones), las tres secciones con esos nombres y una cuadrícula de repositorios de GitHub.
+`index.html` es una página estática sin dependencias ni build (GitHub Pages). Una cinemática en canvas de 3 segundos muestra un tren de frente; luego la pantalla se quiebra y aparece `#bio`: título `onto-studio`, una frase de intereses filosóficos, una navegación de categorías (Blogs, FAQ, Animaciones), las tres secciones con esos nombres y una cuadrícula de repositorios de GitHub.
 
 Lo que ya existe y debe respetarse:
 
